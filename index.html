@@ -27,11 +27,14 @@ select,textarea,input{width:100%;background:var(--s1);color:var(--tx);border:1px
 </style></head><body><div id="app"><main><div class="center" id="ld" style="margin:auto"><div class="pulse"></div><p class="mu">Loading…</p></div></main></div><div id="toast"></div>
 <script>setTimeout(function(){var l=document.getElementById('ld');if(l)l.innerHTML='<h1 style="font-size:22px">Taking too long</h1><p class="mu">Check your internet and reload. If this stays, the app could not load.</p>'},10000)</script>
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{initializeFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,runTransaction,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import{firebaseConfig}from"./config.js";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true});
+const CFG={
+  apiKey: "AIzaSyCp7P9v08mlS4qz-AWA7IuUmtehBigG3D4",
+  authDomain: "comeback-strangers.firebaseapp.com",
+  projectId: "comeback-strangers",
+  storageBucket: "comeback-strangers.firebasestorage.app",
+  messagingSenderId: "719357775630",
+  appId: "1:719357775630:web:7a582f05f0dbac37bc915f"
+};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UNIS=["University of Dhaka","BUET","Jahangirnagar University","Rajshahi University","Chittagong University","Khulna University","Shahjalal Univ. of Science & Tech","Begum Rokeya University","Jagannath University","Bangladesh Agricultural University","Islamic University","Jatiya Kabi Kazi Nazrul Islam University","Comilla University","Barishal University","Patuakhali Science & Tech University","Hajee Mohammad Danesh S&T University","Bangabandhu Sheikh Mujibur Rahman S&T University","Mawlana Bhashani S&T University","Sher-e-Bangla Agricultural University","Dhaka University of Engineering & Tech (DUET)","Chittagong University of Engineering & Tech (CUET)","Khulna Univ. of Engineering & Tech (KUET)","Rajshahi Univ. of Engineering & Tech (RUET)","North South University","BRAC University","East West University","Independent University Bangladesh","American International University-Bangladesh","Daffodil International University","United International University","Ahsanullah University of S&T","Other university"];
 const BAD=["fuck","porn","nude","sex","bitch","মাগি","খানকি","চুদ","বেশ্যা","হারামজাদা","পর্ন"];
@@ -46,6 +49,11 @@ const sheet=h=>{const s=document.createElement("div");s.className="sheet";s.inne
 function welcome(){$("#app").innerHTML=`<main><div style="margin:auto 0"><div class="logo" style="margin-bottom:28px"><i></i>Nafi Strangers</div><h1 style="font-size:36px">Welcome.<br>It's me, Nafiz.</h1><p class="mu" style="font-size:17px">I built a place where students across Bangladesh can talk to random people, completely anonymously. No names, no photos.</p><p class="mu" style="margin-top:10px">স্বাগতম! আমি নাফিজ। আমি বানিয়েছি র‍্যান্ডম স্ট্রেঞ্জার, যেখানে সবাই অজ্ঞাত পরিচয়ে কথা বলতে পারবে।</p><div class="sp"></div><div class="sp"></div><button class="btn" id="st">Start chatting</button></div></main>`;
  $("#st").onclick=()=>{if(booted)enter();else{pend=true;$("#st").textContent="Connecting…";$("#st").disabled=true}}}
 welcome();
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";
+let initializeApp,getAuth,signInAnonymously,onAuthStateChanged,initializeFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,runTransaction,increment,auth,db;
+try{const A=await import(FB+"firebase-app.js"),B=await import(FB+"firebase-auth.js"),C=await import(FB+"firebase-firestore.js");
+({initializeApp}=A);({getAuth,signInAnonymously,onAuthStateChanged}=B);({initializeFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,runTransaction,increment}=C);
+const app=initializeApp(CFG);auth=getAuth(app);db=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e){showErr(e);throw e}
 onAuthStateChanged(auth,async u=>{
  if(!u){await signInAnonymously(auth).catch(e=>$("#app").innerHTML='<main><h1>Connection problem</h1><p class="mu">Could not sign in. Check your internet and reload.</p></main>');return}
  me=u.uid;
