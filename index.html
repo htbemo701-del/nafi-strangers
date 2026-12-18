@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><title>Campus Strangers</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><title>Nafi Strangers</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--s1:#131a31;--s2:#1b2440;--ln:#27315a;--tx:#eef1fb;--mu:#8e99c0;--gd:#f5b84a;--tl:#4fd1c5;--rd:#ff6b7a}
@@ -24,32 +24,39 @@ select,textarea,input{width:100%;background:var(--s1);color:var(--tx);border:1px
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--ln);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.on{opacity:1}
 .sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:8}.sheet>div{background:var(--s1);width:100%;max-width:640px;margin:auto;border-radius:20px 20px 0 0;padding:20px;animation:in .25s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"></div><div id="toast"></div>
+</style></head><body><div id="app"><main><div class="center" id="ld" style="margin:auto"><div class="pulse"></div><p class="mu">Loading…</p></div></main></div><div id="toast"></div>
+<script>setTimeout(function(){var l=document.getElementById('ld');if(l)l.innerHTML='<h1 style="font-size:22px">Taking too long</h1><p class="mu">Check your internet and reload. If this stays, the app could not load.</p>'},10000)</script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,runTransaction,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{initializeFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot,serverTimestamp,runTransaction,increment}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{firebaseConfig}from"./config.js";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true});
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UNIS=["University of Dhaka","BUET","Jahangirnagar University","Rajshahi University","Chittagong University","Khulna University","Shahjalal Univ. of Science & Tech","Begum Rokeya University","Jagannath University","Bangladesh Agricultural University","Islamic University","Jatiya Kabi Kazi Nazrul Islam University","Comilla University","Barishal University","Patuakhali Science & Tech University","Hajee Mohammad Danesh S&T University","Bangabandhu Sheikh Mujibur Rahman S&T University","Mawlana Bhashani S&T University","Sher-e-Bangla Agricultural University","Dhaka University of Engineering & Tech (DUET)","Chittagong University of Engineering & Tech (CUET)","Khulna Univ. of Engineering & Tech (KUET)","Rajshahi Univ. of Engineering & Tech (RUET)","North South University","BRAC University","East West University","Independent University Bangladesh","American International University-Bangladesh","Daffodil International University","United International University","Ahsanullah University of S&T","Other university"];
 const BAD=["fuck","porn","nude","sex","bitch","মাগি","খানকি","চুদ","বেশ্যা","হারামজাদা","পর্ন"];
 const clean=t=>BAD.reduce((s,w)=>s.replace(new RegExp(w,"gi"),"***"),t);
 let me,profile,isAdmin=false,tab="chat",subs=[],last=0,toastT;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)};
+const showErr=e=>{$("#app").innerHTML='<main><h1>Something went wrong</h1><p class="mu">'+esc((e&&(e.code||e.message))||e)+'</p><div class="sp"></div><button class="btn" onclick="location.reload()">Reload</button></main>'};
+addEventListener("unhandledrejection",e=>showErr(e.reason));addEventListener("error",e=>showErr(e.error||e.message));
+let booted=false,pend=false;const enter=()=>profile?shell():onboard();
 const cancel=()=>{subs.forEach(f=>f());subs=[]};
 const sheet=h=>{const s=document.createElement("div");s.className="sheet";s.innerHTML="<div>"+h+"</div>";s.onclick=e=>{if(e.target===s)s.remove()};document.body.append(s);return s};
+function welcome(){$("#app").innerHTML=`<main><div style="margin:auto 0"><div class="logo" style="margin-bottom:28px"><i></i>Nafi Strangers</div><h1 style="font-size:36px">Welcome.<br>It's me, Nafiz.</h1><p class="mu" style="font-size:17px">I built a place where students across Bangladesh can talk to random people, completely anonymously. No names, no photos.</p><p class="mu" style="margin-top:10px">স্বাগতম! আমি নাফিজ। আমি বানিয়েছি র‍্যান্ডম স্ট্রেঞ্জার, যেখানে সবাই অজ্ঞাত পরিচয়ে কথা বলতে পারবে।</p><div class="sp"></div><div class="sp"></div><button class="btn" id="st">Start chatting</button></div></main>`;
+ $("#st").onclick=()=>{if(booted)enter();else{pend=true;$("#st").textContent="Connecting…";$("#st").disabled=true}}}
+welcome();
 onAuthStateChanged(auth,async u=>{
  if(!u){await signInAnonymously(auth).catch(e=>$("#app").innerHTML='<main><h1>Connection problem</h1><p class="mu">Could not sign in. Check your internet and reload.</p></main>');return}
  me=u.uid;
  if((await getDoc(doc(db,"bans",me))).exists()){$("#app").innerHTML='<main><h1>Account suspended</h1><p class="mu">A moderator removed access for breaking the rules.</p></main>';return}
  const p=await getDoc(doc(db,"users",me));profile=p.exists()?p.data():null;
  isAdmin=(await getDoc(doc(db,"admins",me))).exists();
- profile?shell():onboard()});
-function onboard(){$("#app").innerHTML=`<main><div class="logo" style="margin:30px 0 24px"><i></i>Campus Strangers</div><h1>Talk to students from any campus.</h1><p class="mu">No names, no photos. Pick your university, then meet someone random.</p><div class="sp"></div><select id="u">${UNIS.map(u=>`<option>${esc(u)}</option>`).join("")}</select><div class="sp"></div><label class="mu" style="font-size:14px"><input type="checkbox" id="ok" style="width:auto"> I am 18+ and will be respectful. No harassment, no sharing personal info.</label><div class="sp"></div><button class="btn" id="go">Continue</button></main>`;
+ booted=true;if(pend)enter()});
+function onboard(){$("#app").innerHTML=`<main><div class="logo" style="margin:30px 0 24px"><i></i>Nafi Strangers</div><h1>Talk to students from any campus.</h1><p class="mu">No names, no photos. Pick your university, then meet someone random.</p><div class="sp"></div><select id="u">${UNIS.map(u=>`<option>${esc(u)}</option>`).join("")}</select><div class="sp"></div><label class="mu" style="font-size:14px"><input type="checkbox" id="ok" style="width:auto"> I am 18+ and will be respectful. No harassment, no sharing personal info.</label><div class="sp"></div><button class="btn" id="go">Continue</button></main>`;
  $("#go").onclick=async()=>{if(!$("#ok").checked)return toast("Please accept the rules first");profile={uni:$("#u").value};await setDoc(doc(db,"users",me),{uni:profile.uni,ts:serverTimestamp()});shell()}}
 function shell(){const T=[["chat","Chat"],["wall","Wall"],...(isAdmin?[["admin","Admin"]]:[]),["me","Me"]];
- $("#app").innerHTML=`<header><div class="logo"><i></i>Campus Strangers</div><span class="tag">${esc(profile.uni)}</span></header><main id="v"></main><nav>${T.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")}</nav>`;
+ $("#app").innerHTML=`<header><div class="logo"><i></i>Nafi Strangers</div><span class="tag">${esc(profile.uni)}</span></header><main id="v"></main><nav>${T.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")}</nav>`;
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.k));go(tab)}
 function go(t){if(t!==tab&&tab==="chat"&&inChat&&!confirm("Leave this chat?"))return;if(t!==tab&&tab==="chat")stopChat();tab=t;cancel();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.k===t));({chat:chatIdle,wall,admin,me:meView})[t]()}
 /* ---------- CHAT ---------- */
@@ -102,7 +109,7 @@ function admin(){$("#v").innerHTML=`<h1 style="font-size:22px">Reports</h1><div 
   $("#cl").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>confirm("Delete?")&&deleteDoc(doc(db,"confessions",b.dataset.d)));
   $("#cl").querySelectorAll("[data-bu]").forEach(b=>b.onclick=async()=>{if(confirm("Ban author?")){await setDoc(doc(db,"bans",b.dataset.bu),{ts:serverTimestamp()});toast("User banned")}})}))}
 /* ---------- ME ---------- */
-function meView(){$("#v").innerHTML=`<h1 style="font-size:22px">Your university</h1><select id="u">${UNIS.map(u=>`<option ${u==profile.uni?"selected":""}>${esc(u)}</option>`).join("")}</select><div class="sp"></div><button class="btn" id="sv">Save</button><div class="sp"></div><div class="card"><b>Rules</b><p class="mu" style="font-size:14px">Be respectful. No harassment, sexual content, threats, spam or sharing personal details. Moderators review reports and can ban accounts.</p></div><div class="card"><b>Your private ID</b><p class="mu" style="font-size:13px;word-break:break-all">${me}</p></div>`;
+function meView(){$("#v").innerHTML=`<h1 style="font-size:22px">Your university</h1><select id="u">${UNIS.map(u=>`<option ${u==profile.uni?"selected":""}>${esc(u)}</option>`).join("")}</select><div class="sp"></div><button class="btn" id="sv">Save</button><div class="sp"></div><div class="card"><b>Rules</b><p class="mu" style="font-size:14px">Be respectful. No harassment, sexual content, threats, spam or sharing personal details. Moderators review reports and can ban accounts.</p></div><div class="card"><b>Your private ID</b><p class="mu" style="font-size:13px;word-break:break-all">${me}</p></div><p class="mu center" style="font-size:13px">Made by Nafiz</p>`;
  $("#sv").onclick=async()=>{profile.uni=$("#u").value;await setDoc(doc(db,"users",me),{uni:profile.uni,ts:serverTimestamp()});document.querySelector(".tag").textContent=profile.uni;toast("Saved")}}
 window.addEventListener("beforeunload",()=>{if(inChat)stopChat()});
 </script></body></html>
